@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Travel To-Do List – Dashboard</title>
+<link rel="icon" type="image/png" href="brand-logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  :root {
+    --burgundy: #730307;
+    --burgundy-dark: #4e0205;
+    --accent-blue: #081c8e;
+    --bg-light: #f4f5f7;
+    --card-bg: #ffffff;
+    --border-soft: #dddddd;
+    --text-main: #333333;
+    --table-header: #333333;
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header, footer {
+    background-color: var(--burgundy);
+    color: white;
+    text-align: center;
+    padding: 15px;
+  }
+
+  .brand-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+  }
+
+  .brand-header img {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    object-fit: cover;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.7rem;
+  }
+
+  main {
+    flex: 1;
+    max-width: 1100px;
+    margin: 24px auto 32px auto;
+    padding: 0 12px;
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+
+  .back-btn {
+    background-color: white;
+    color: var(--burgundy);
+    border: 1px solid var(--burgundy);
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .back-btn:hover {
+    background-color: var(--burgundy);
+    color: white;
+  }
+
+  .filters-title {
+    font-weight: bold;
+    color: var(--accent-blue);
+    margin: 14px 0 10px;
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+    gap: 14px 18px;
+  }
+
+  label {
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  select, input[type="date"] {
+    width: 100%;
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-soft);
+  }
+
+  .sort-container {
+    margin-top: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  thead {
+    background-color: var(--table-header);
+    color: white;
+  }
+
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: center;
+  }
+
+  tbody tr:nth-child(even) {
+    background-color: #f9fafb;
+  }
+
+  tbody tr:hover {
+    background-color: #f1f3f6;
+  }
+
+  .status-select {
+    min-width: 125px;
+    padding: 7px 9px;
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    background-color: white;
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .status-select:focus {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  .delete-btn {
+    background-color: var(--burgundy);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+
+  .delete-btn:hover {
+    background-color: var(--burgundy-dark);
+  }
+
+  .action-select {
+    min-width: 105px;
+    padding: 7px 9px;
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    background-color: white;
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .action-select:focus {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background-color: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: flex-start;
+    padding: 25px 12px;
+    box-sizing: border-box;
+  }
+
+  .modal-content {
+    background-color: white;
+    width: 100%;
+    max-width: 620px;
+    border-radius: 10px;
+    padding: 22px;
+    box-sizing: border-box;
+  }
+
+  .modal-content h2 {
+    margin-top: 0;
+    color: var(--burgundy);
+  }
+
+  .edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .edit-grid input,
+  .edit-grid textarea,
+  .edit-grid select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    margin-top: 5px;
+  }
+
+  .edit-grid .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .category-options label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: normal;
+  }
+
+  .category-options input {
+    width: auto;
+    margin: 0;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .modal-actions button {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .save-edit-btn {
+    background-color: var(--burgundy);
+    color: white;
+  }
+
+  .cancel-edit-btn {
+    background-color: #e5e5e5;
+    color: #333;
+  }
+
+  @media (max-width: 600px) {
+    .edit-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .edit-grid .full-width {
+      grid-column: auto;
+    }
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .summary-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-left: 5px solid var(--accent-blue);
+  }
+
+  .summary-card p {
+    margin: 0 0 8px;
+    color: #666;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .summary-card strong {
+    font-size: 1.8rem;
+    color: var(--text-main);
+  }
+
+  .summary-card.pending { border-left-color: #ff9800; }
+  .summary-card.progress { border-left-color: #2196f3; }
+  .summary-card.completed { border-left-color: #4caf50; }
+  .summary-card.cancelled { border-left-color: #9e9e9e; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: white;
+  }
+
+  .pill-1 { background-color: #ff9800; }
+  .pill-2 { background-color: #2196f3; }
+  .pill-3 { background-color: #4caf50; }
+  .pill-4 { background-color: #9e9e9e; }
+  
+  /* MOBILE RESPONSIVE FIXES */
+
+  @media (max-width: 700px) {
+
+    header h1 {
+      font-size: 1.3rem;
+    }
+
+    .card {
+      padding: 12px;
+    }
+
+    .filters-grid {
+      grid-template-columns: 1fr; /* stack filters vertically */
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.85rem;
+    }
+
+    select, input[type="date"] {
+      padding: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Table scrolls horizontally on small screens */
+    table {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* Status pill smaller */
+    .delete-btn {
+    background-color: var(--burgundy);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+
+  .delete-btn:hover {
+    background-color: var(--burgundy-dark);
+  }
+
+  .action-select {
+    min-width: 105px;
+    padding: 7px 9px;
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    background-color: white;
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .action-select:focus {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background-color: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: flex-start;
+    padding: 25px 12px;
+    box-sizing: border-box;
+  }
+
+  .modal-content {
+    background-color: white;
+    width: 100%;
+    max-width: 620px;
+    border-radius: 10px;
+    padding: 22px;
+    box-sizing: border-box;
+  }
+
+  .modal-content h2 {
+    margin-top: 0;
+    color: var(--burgundy);
+  }
+
+  .edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .edit-grid input,
+  .edit-grid textarea,
+  .edit-grid select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    margin-top: 5px;
+  }
+
+  .edit-grid .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .category-options label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: normal;
+  }
+
+  .category-options input {
+    width: auto;
+    margin: 0;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .modal-actions button {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .save-edit-btn {
+    background-color: var(--burgundy);
+    color: white;
+  }
+
+  .cancel-edit-btn {
+    background-color: #e5e5e5;
+    color: #333;
+  }
+
+  @media (max-width: 600px) {
+    .edit-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .edit-grid .full-width {
+      grid-column: auto;
+    }
+  }
+
+  .status-pill {
+      padding: 2px 7px;
+      font-size: 0.75rem;
+    }
+  }
+
+</style>
+<script>
+const priorityList = [
+  {"idPriority":"1","priority":"Low"},
+  {"idPriority":"2","priority":"Normal"},
+  {"idPriority":"3","priority":"High"},
+  {"idPriority":"4","priority":"Urgent"},
+  {"idPriority":"5","priority":"Critical"}
+];
+
+const categoryList = [
+  {"idCategory":"1","category":"Booking"},
+  {"idCategory":"2","category":"Transportation"},
+  {"idCategory":"3","category":"Sightseeing"},
+  {"idCategory":"4","category":"Shopping"},
+  {"idCategory":"5","category":"Dining"}
+];
+
+const statusList = [
+  {"idStatus":"1","status":"Pending"},
+  {"idStatus":"2","status":"In Progress"},
+  {"idStatus":"3","status":"Completed"},
+  {"idStatus":"4","status":"Cancelled"}
+];
+
+let tasks = [];
+
+document.addEventListener("DOMContentLoaded", function () {
+  fillSelect("filterCategory", categoryList, "idCategory", "category");
+  fillSelect("filterStatus", statusList, "idStatus", "status");
+  fillSelect("filterPriority", priorityList, "idPriority", "priority");
+
+  fillSelect("editPriority", priorityList, "idPriority", "priority");
+
+  const companionList = [
+    {idCompanion: "1", companion: "Solo"},
+    {idCompanion: "2", companion: "Family"},
+    {idCompanion: "3", companion: "Friends"},
+    {idCompanion: "4", companion: "Partner"},
+    {idCompanion: "5", companion: "Group Tour"}
+  ];
+
+  fillSelect("editCompanion", companionList, "idCompanion", "companion");
+
+  const categoryContainer = document.getElementById("editCategories");
+  categoryList.forEach(item => {
+    categoryContainer.insertAdjacentHTML("beforeend",
+      `<label><input type="checkbox" name="category[]" value="${item.idCategory}"> ${item.category}</label>`);
+  });
+
+  document.getElementById("filterCategory").addEventListener("change", loadTasks);
+  document.getElementById("filterStatus").addEventListener("change", loadTasks);
+  document.getElementById("filterPriority").addEventListener("change", loadTasks);
+  document.getElementById("filterDate").addEventListener("change", loadTasks);
+  document.getElementById("sortSelect").addEventListener("change", renderTable);
+
+  loadTasks();
+  loadSummary();
+});
+
+function loadSummary() {
+  fetch("get_task_summary.php")
+    .then(response => {
+      if (!response.ok) throw new Error("Could not load task summary.");
+      return response.json();
+    })
+    .then(data => {
+      document.getElementById("totalTasksCount").textContent = data.total;
+
+      data.statuses.forEach(item => {
+        const countElement = document.getElementById("statusCount" + item.idStatus);
+        if (countElement) {
+          countElement.textContent = item.taskCount;
+        }
+      });
+    })
+    .catch(error => {
+      console.error(error);
+    });
+}
+
+function fillSelect(id, list, key, label) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = "<option value=''>All</option>";
+  list.forEach(item => {
+    sel.insertAdjacentHTML("beforeend",
+      `<option value="${item[key]}">${item[label]}</option>`);
+  });
+}
+
+function loadTasks() {
+  const params = new URLSearchParams();
+
+  const category = document.getElementById("filterCategory").value;
+  const status = document.getElementById("filterStatus").value;
+  const priority = document.getElementById("filterPriority").value;
+  const date = document.getElementById("filterDate").value;
+
+  if (category) params.append("category", category);
+  if (status) params.append("status", status);
+  if (priority) params.append("priority", priority);
+  if (date) params.append("date", date);
+
+  fetch("filter_tasks.php?" + params.toString())
+    .then(response => {
+      if (!response.ok) throw new Error("Could not load tasks.");
+      return response.json();
+    })
+    .then(data => {
+      tasks = data;
+      renderTable();
+    })
+    .catch(error => {
+      document.getElementById("taskTableBody").innerHTML =
+        `<tr><td colspan="10">${error.message}</td></tr>`;
+      console.error(error);
+    });
+}
+
+function chooseTaskAction(taskId, action) {
+  if (action === "edit") {
+    openEditForm(taskId);
+  } else if (action === "delete") {
+    deleteTask(taskId);
+  }
+
+  const select = document.getElementById("action-" + taskId);
+  if (select) {
+    select.value = "";
+  }
+}
+
+function openEditForm(taskId) {
+  const task = tasks.find(item => String(item.idTask) === String(taskId));
+
+  if (!task) {
+    alert("Task not found.");
+    return;
+  }
+
+  document.getElementById("editTaskId").value = task.idTask;
+  document.getElementById("editLabel").value = task.label || "";
+  document.getElementById("editDescription").value = task.description || "";
+  document.getElementById("editCreatedDate").value = task.createdDate || "";
+  document.getElementById("editDueDate").value = task.dueDate || "";
+  document.getElementById("editPriority").value = task.idPriority;
+  document.getElementById("editCompanion").value = task.idCompanion;
+
+  const selectedCategories = (task.categories || []).map(item =>
+    String(item.idCategory)
+  );
+
+  document.querySelectorAll("#editCategories input").forEach(input => {
+    input.checked = selectedCategories.includes(input.value);
+  });
+
+  document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditForm() {
+  document.getElementById("editModal").style.display = "none";
+}
+
+function updateTask(event) {
+  event.preventDefault();
+
+  const form = document.getElementById("editTaskForm");
+  const formData = new FormData(form);
+
+  fetch("update_task.php", {
+    method: "POST",
+    body: formData
+  })
+    .then(response => response.text())
+    .then(result => {
+      if (result.trim() === "Task updated successfully!") {
+        closeEditForm();
+        loadTasks();
+        loadSummary();
+      } else {
+        alert(result);
+      }
+    })
+    .catch(error => {
+      alert("Could not update task.");
+      console.error(error);
+    });
+}
+
+function deleteTask(taskId) {
+  if (!confirm("Are you sure you want to delete this task?")) {
+    return;
+  }
+
+  const data = new URLSearchParams();
+  data.append("idTask", taskId);
+
+  fetch("delete_task.php", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: data
+  })
+    .then(response => response.text())
+    .then(result => {
+      if (result.trim() === "Task deleted successfully!") {
+        loadTasks();
+        loadSummary();
+      } else {
+        alert(result);
+      }
+    })
+    .catch(error => {
+      alert("Could not delete task.");
+      console.error(error);
+    });
+}
+
+function updateStatus(taskId, statusId) {
+  const data = new URLSearchParams();
+  data.append("idTask", taskId);
+  data.append("idStatus", statusId);
+
+  fetch("update_status.php", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: data
+  })
+    .then(response => response.text())
+    .then(result => {
+      if (result.trim() === "Status updated successfully!") {
+        loadTasks();
+        loadSummary();
+      } else {
+        alert(result);
+      }
+    })
+    .catch(error => {
+      alert("Could not update status.");
+      console.error(error);
+    });
+}
+
+
+function applySorting(list) {
+  const sort = document.getElementById("sortSelect").value;
+  const order = {
+    "1": (a, b) => Number(a.idPriority) - Number(b.idPriority),
+    "2": (a, b) => Number(b.idPriority) - Number(a.idPriority),
+    "4": (a, b) => new Date(a.createdDate) - new Date(b.createdDate),
+    "5": (a, b) => new Date(b.createdDate) - new Date(a.createdDate),
+    "6": (a, b) => new Date(a.dueDate) - new Date(b.dueDate),
+    "7": (a, b) => new Date(b.dueDate) - new Date(a.dueDate),
+    "8": (a, b) => Number(a.idStatus) - Number(b.idStatus)
+  };
+  return sort && order[sort] ? list.sort(order[sort]) : list;
+}
+
+function renderTable() {
+  const tbody = document.getElementById("taskTableBody");
+  tbody.innerHTML = "";
+
+  let list = applySorting([...tasks]);
+
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10">No tasks found.</td></tr>';
+    return;
+  }
+
+  list.forEach(task => {
+    const categories = task.categories || [];
+    const categoryNames = categories.map(item => item.categoryName).join(", ");
+    const st = String(task.idStatus || "1");
+    const stObj = statusList.find(item => item.idStatus === st);
+    const stLabel = stObj ? stObj.status : "Pending";
+
+    const row = `
+      <tr>
+        <td>${escapeHTML(task.label)}</td>
+        <td>${escapeHTML(task.description)}</td>
+        <td>${escapeHTML(categoryNames)}</td>
+        <td>${escapeHTML(task.priorityName)}</td>
+        <td>${escapeHTML(task.companionName)}</td>
+        <td>${escapeHTML(task.createdDate)}</td>
+        <td>${escapeHTML(task.dueDate)}</td>
+        <td><span class="status-pill pill-${st}">${stLabel}</span></td>
+        <td>
+          <select class="status-select"
+                  aria-label="Change status for ${escapeHTML(task.label)}"
+                  onchange="updateStatus(${task.idTask}, this.value)">
+            ${statusList.map(item =>
+              `<option value="${item.idStatus}" ${item.idStatus === st ? "selected" : ""}>${item.status}</option>`
+            ).join("")}
+          </select>
+        </td>
+        <td>
+          <select class="action-select"
+                  id="action-${task.idTask}"
+                  aria-label="Choose action for ${escapeHTML(task.label)}"
+                  onchange="chooseTaskAction(${task.idTask}, this.value)">
+            <option value="" selected>Choose action</option>
+            <option value="edit">Edit</option>
+            <option value="delete">Delete</option>
+          </select>
+        </td>
+      </tr>`;
+    tbody.insertAdjacentHTML("beforeend", row);
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (character) {
+    return {
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#039;"
+    }[character];
+  });
+}
+</script>
+</head>
+
+<body>
+<header>
+  <div class="brand-header">
+    <img src="brand-logo.png" alt="T travel logo">
+    <h1>Task Dashboard</h1>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+    <button class="back-btn" onclick="location.href='index.html'">← Back to Add Task</button>
+      <button class="back-btn" onclick="location.href='reports.php'" style="margin-left:8px;">View Reports &amp; Analytics ↗</button>
+
+    <div class="filters-title">Filters</div>
+
+    <div class="filters-grid">
+      <div>
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory"></select>
+      </div>
+
+      <div>
+        <label for="filterStatus">Status</label>
+        <select id="filterStatus"></select>
+      </div>
+
+      <div>
+        <label for="filterPriority">Priority</label>
+        <select id="filterPriority"></select>
+      </div>
+
+      <div>
+        <label for="filterDate">Due Date</label>
+        <input type="date" id="filterDate">
+      </div>
+    </div>
+
+    <div class="sort-container">
+      <label for="sortSelect">Sort By:</label>
+      <select id="sortSelect">
+        <option value="">None</option>
+        <option value="1">Priority (Low → High)</option>
+        <option value="2">Priority (High → Low)</option>
+        <option value="4">Created Date (Old → New)</option>
+        <option value="5">Created Date (New → Old)</option>
+        <option value="6">Due Date (Soon → Late)</option>
+        <option value="7">Due Date (Late → Soon)</option>
+        <option value="8">Status Order</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <p>Total Tasks</p>
+      <strong id="totalTasksCount">0</strong>
+    </div>
+    <div class="summary-card pending">
+      <p>Pending</p>
+      <strong id="statusCount1">0</strong>
+    </div>
+    <div class="summary-card progress">
+      <p>In Progress</p>
+      <strong id="statusCount2">0</strong>
+    </div>
+    <div class="summary-card completed">
+      <p>Completed</p>
+      <strong id="statusCount3">0</strong>
+    </div>
+    <div class="summary-card cancelled">
+      <p>Cancelled</p>
+      <strong id="statusCount4">0</strong>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h2>Edit Task</h2>
+
+      <form id="editTaskForm" onsubmit="updateTask(event)">
+        <input type="hidden" id="editTaskId" name="idTask">
+
+        <div class="edit-grid">
+          <div class="full-width">
+            <label for="editLabel">Task Label</label>
+            <input type="text" id="editLabel" name="label" required>
+          </div>
+
+          <div class="full-width">
+            <label for="editDescription">Description</label>
+            <textarea id="editDescription" name="description" rows="3"></textarea>
+          </div>
+
+          <div>
+            <label for="editCreatedDate">Created Date</label>
+            <input type="date" id="editCreatedDate" name="createdDate" required>
+          </div>
+
+          <div>
+            <label for="editDueDate">Due Date</label>
+            <input type="date" id="editDueDate" name="dueDate" required>
+          </div>
+
+          <div>
+            <label for="editPriority">Priority</label>
+            <select id="editPriority" name="priority" required></select>
+          </div>
+
+          <div>
+            <label for="editCompanion">Companion</label>
+            <select id="editCompanion" name="companion" required>
+              <option value="1">Solo</option>
+              <option value="2">Family</option>
+              <option value="3">Friends</option>
+              <option value="4">Partner</option>
+              <option value="5">Group Tour</option>
+            </select>
+          </div>
+
+          <div class="full-width">
+            <label>Categories</label>
+            <div id="editCategories" class="category-options"></div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-edit-btn" onclick="closeEditForm()">Cancel</button>
+          <button type="submit" class="save-edit-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Priority</th>
+        <th>Companion</th>
+        <th>Created</th>
+        <th>Due</th>
+        <th>Status</th>
+        <th>Change Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="taskTableBody"></tbody>
+  </table>
+
+</main>
+
+<footer>
+  <p>&copy; 2025 Tamara Hasanova</p>
+</footer>
+
+</body>
+</html>

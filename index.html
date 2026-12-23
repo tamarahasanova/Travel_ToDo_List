@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel To-Do List  Step 3 </title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header, footer {
+      background-color: #730307;
+      color: #fff;
+      text-align: center;
+      padding: 15px 10px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 30px 10px;
+    }
+
+    form {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+      display: grid;
+      gap: 20px;
+    }
+
+    fieldset {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    legend {
+      font-weight: bold;
+      color: rgb(8, 28, 142);
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #bbb;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    input:invalid, select:invalid {
+      border: 2px solid rgb(8, 28, 142);
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .category-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .category-options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 0;
+      font-weight: normal;
+    }
+
+    .category-options input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+
+    button {
+      background-color: rgb(8, 28, 142);
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    button:hover {
+      background-color: #730307;
+    }
+
+    .success-message {
+      display: none;
+      background-color: #e8f5e9;
+      color: #216b35;
+      border: 1px solid #b7dfbf;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-weight: bold;
+    }
+
+    footer p {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        padding: 15px;
+      }
+    }
+  </style>
+
+  <script>
+    let priorityList = [
+      {"idPriority":"1","priority":"Low"},
+      {"idPriority":"2","priority":"Normal"},
+      {"idPriority":"3","priority":"High"},
+      {"idPriority":"4","priority":"Urgent"},
+      {"idPriority":"5","priority":"Critical"}
+    ];
+
+    let categoryList = [
+      {"idCategory":"1","category":"Booking"},
+      {"idCategory":"2","category":"Transportation"},
+      {"idCategory":"3","category":"Sightseeing"},
+      {"idCategory":"4","category":"Shopping"},
+      {"idCategory":"5","category":"Dining"}
+    ];
+
+    let companionList = [
+      {"idCompanion":"1","companion":"Solo"},
+      {"idCompanion":"2","companion":"Family"},
+      {"idCompanion":"3","companion":"Friends"},
+      {"idCompanion":"4","companion":"Partner"},
+      {"idCompanion":"5","companion":"Group Tour"}
+    ];
+
+    console.log("JSON arrays loaded:", {priorityList, categoryList, companionList});
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Travel To-Do List</h1>
+  </header>
+
+  <main>
+    <form id="taskForm" action="add_tasks.php" method="POST" autocomplete="on" onsubmit="return checkCategories()">
+      <div id="taskMessage" class="success-message" role="status" aria-live="polite"></div>
+      <fieldset>
+        <legend>Task Information</legend>
+
+        <label for="label">Task Label:</label>
+        <input type="text" id="label" name="label" placeholder="Enter task name (e.g., Book hotel in Paris)" required />
+
+        <label for="description">Description:</label>
+        <textarea id="description" name="description" rows="4" placeholder="Describe the task details..." required></textarea>
+
+        <label for="createdDate">Created Date:</label>
+        <input type="date" id="createdDate" name="createdDate" required />
+
+        <label for="dueDate">Due Date:</label>
+        <input type="date" id="dueDate" name="dueDate" required />
+      </fieldset>
+
+      <fieldset>
+        <legend>Parameters</legend>
+
+        <label for="priority">Priority:</label>
+        <select id="priority" name="priority" required>
+          <option value="">-- Choose Priority --</option>
+        </select>
+        <script>
+          console.group("Priority List");
+          priorityList.forEach((item, index) => {
+            let optionHTML = `<option value="${item.idPriority}">${item.priority}</option>`;
+            document.getElementById("priority").insertAdjacentHTML('beforeend', optionHTML);
+            console.log(`${index + 1}:`, item);
+          });
+          console.groupEnd();
+        </script>
+
+        <label>Select Category (you can choose more than one):</label>
+        <div class="category-options" id="categoryOptions"></div>
+        <script>
+          categoryList.forEach(item => {
+            let optionHTML = `
+              <label>
+                <input type="checkbox" name="category[]" value="${item.idCategory}">
+                ${item.category}
+              </label>`;
+            document.getElementById("categoryOptions").insertAdjacentHTML('beforeend', optionHTML);
+          });
+        </script>
+
+        <label for="companion">Companion Type:</label>
+        <select id="companion" name="companion" required>
+          <option value="">-- Choose Companion --</option>
+        </select>
+        <script>
+          console.group("Companion List");
+          companionList.forEach((item, index) => {
+            let optionHTML = `<option value="${item.idCompanion}">${item.companion}</option>`;
+            document.getElementById("companion").insertAdjacentHTML('beforeend', optionHTML);
+            console.log(`${index + 1}:`, item);
+          });
+          console.groupEnd();
+          console.log("All dropdowns populated");
+        </script>
+      </fieldset>
+
+      <button type="submit">Save Task</button>
+       <button type="button" onclick="location.href='dashboard.html'">
+        Go to Dashboard
+      </button>
+
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Tamara Hasanova </p>
+  </footer>
+
+  <script>
+    // Show a confirmation after PHP redirects back to this same form.
+    const pageParams = new URLSearchParams(window.location.search);
+    if (pageParams.get("added") === "1") {
+      const message = document.getElementById("taskMessage");
+      message.textContent = "Task added successfully! You can add another task.";
+      message.style.display = "block";
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    function checkCategories() {
+      let selectedCategories = document.querySelectorAll('input[name="category[]"]:checked');
+
+      if (selectedCategories.length === 0) {
+        alert("Please choose at least one category.");
+        return false;
+      }
+
+      return true;
+    }
+  </script>
+</body>
+</html>
